@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grand Piano - Müzik Stüdyosu</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Cormorant+Garamond:wght@300;400;600&display=swap');
+
+        *, *::before, *::after { 
+            box-sizing: border-box; 
+            margin: 0; 
+            padding: 0; 
+        }
+
+        :root {
+            --bg: #0d0a07;
+            --wood-dark: #1a0f05;
+            --wood-mid: #2c1a0a;
+            --wood-light: #3d2410;
+            --gold: #c9a84c;
+            --gold-light: #e8c97a;
+            --ivory: #f5f0e8;
+            --ivory-shadow: #d4c9b0;
+            --ebony: #111111;
+            --ebony-shine: #2a2a2a;
+            --cream: #faf7f0;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0d0a07 0%, #1a1207 25%, #0f0802 75%, #0a0603 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            font-family: 'Cormorant Garamond', serif;
+            overflow-y: auto;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background:
+                radial-gradient(ellipse 100% 70% at 50% 100%, #2c1a0a33 0%, transparent 60%),
+                radial-gradient(ellipse 80% 60% at 20% 20%, #c9a84c12 0%, transparent 70%),
+                radial-gradient(ellipse 80% 60% at 80% 90%, #8b5a3c18 0%, transparent 70%);
+            pointer-events: none;
+            animation: ambientShift 15s ease-in-out infinite;
+            z-index: -1;
+        }
+
+        @keyframes ambientShift {
+            0%, 100% { filter: brightness(1) saturate(1); }
+            50% { filter: brightness(1.05) saturate(1.1); }
+        }
+
+        .header {
+            text-align: center;
+            margin-top: 1.5rem;
+            margin-bottom: 1.5rem;
+            position: relative;
+            z-index: 10;
+        }
+
+        .header h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(1.6rem, 3vw, 2.8rem);
+            font-weight: 400;
+            color: var(--gold-light);
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+            line-height: 1;
+            text-shadow: 0 0 30px rgba(201, 168, 76, 0.2);
+        }
+
+        .header .subtitle {
+            font-size: 0.85rem;
+            color: #7a6a50;
+            letter-spacing: 0.4em;
+            text-transform: uppercase;
+            margin-top: 0.6rem;
+        }
+
+        .header .ornament {
+            color: var(--gold);
+            font-size: 1.2rem;
+            opacity: 0.6;
+            display: block;
+            margin-top: 0.4rem;
+        }
+
+        /* Instrument selector */
+        .instrument-selector {
+            margin-bottom: 1.5rem;
+            display: flex;
+            gap: 0.8rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            position: relative;
+            z-index: 10;
+        }
+
+        .instrument-btn {
+            padding: 0.6rem 1.2rem;
+            border: 1px solid var(--gold);
+            background: rgba(201, 168, 76, 0.1);
+            color: var(--gold-light);
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 0.9rem;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+        }
+
+        .instrument-btn:hover {
+            background: rgba(201, 168, 76, 0.2);
+            box-shadow: 0 0 15px rgba(201, 168, 76, 0.3);
+        }
+
+        .instrument-btn.active {
+            background: var(--gold);
+            color: var(--bg);
+            box-shadow: 0 0 25px rgba(201, 168, 76, 0.5);
+        }
+
+        /* Piano body */
+        .piano-body {
+            position: relative;
+            padding: 28px 36px 0 36px;
+            background: linear-gradient(180deg, #2a1608 0%, #1a0d04 40%, #0f0802 100%);
+            border-radius: 12px 12px 0 0;
+            box-shadow:
+                0 -4px 0 #c9a84c33,
+                0 0 60px #00000088,
+                inset 0 1px 0 #c9a84c22,
+                inset 0 0 30px #00000066;
+            border: 1px solid #c9a84c22;
+            border-bottom: none;
+        }
+
+        .piano-body::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 6px;
+            background: linear-gradient(90deg,
+                #c9a84c 0%, #e8c97a 30%, #c9a84c 50%, #a07830 70%, #c9a84c 100%);
+            border-radius: 12px 12px 0 0;
+            opacity: 0.7;
+        }
+
+        .brand {
+            text-align: center;
+            margin-bottom: 18px;
+            position: relative;
+        }
+
+        .brand-plate {
+            display: inline-block;
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            font-size: 1rem;
+            color: var(--gold);
+            letter-spacing: 0.15em;
+            opacity: 0.7;
+            border-bottom: 1px solid #c9a84c33;
+            padding-bottom: 4px;
+        }
+
+        .keys-wrapper {
+            position: relative;
+            display: flex;
+            align-items: flex-start;
+            background: #080402;
+            padding: 10px 12px 0 12px;
+            border-radius: 4px 4px 0 0;
+            box-shadow: inset 0 4px 12px #000000cc;
+        }
+
+        .white-key {
+            position: relative;
+            width: 52px;
+            height: 220px;
+            background: linear-gradient(180deg,
+                #f0ebe0 0%,
+                #f5f0e8 15%,
+                #faf7f0 40%,
+                #f8f3e8 100%);
+            border: 1px solid #c4baa0;
+            border-top: none;
+            border-radius: 0 0 6px 6px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+            padding-bottom: 14px;
+            margin: 0 1px;
+            transition: background 0.06s ease, transform 0.06s ease, box-shadow 0.06s ease;
+            box-shadow:
+                0 6px 0 #b5a88a,
+                0 8px 12px #00000055,
+                inset 0 0 0 1px #ffffff44;
+            user-select: none;
+            flex-shrink: 0;
+        }
+
+        .white-key:hover {
+            background: linear-gradient(180deg, #e8e2d5 0%, #ede8da 15%, #f2ede0 40%, #f0ebe0 100%);
+        }
+
+        .white-key.active, .white-key:active {
+            background: linear-gradient(180deg, #ffd700 0%, #ffed4e 20%, #ffe066 50%, #ffd700 100%);
+            transform: translateY(3px);
+            box-shadow:
+                0 3px 0 #b5a88a,
+                0 4px 8px #00000055,
+                inset 0 2px 4px #ffff3322;
+        }
+
+        .black-key {
+            position: absolute;
+            width: 32px;
+            height: 138px;
+            background: linear-gradient(180deg,
+                #2a2a2a 0%,
+                #1a1a1a 30%,
+                #111111 70%,
+                #0a0a0a 100%);
+            border-radius: 0 0 5px 5px;
+            cursor: pointer;
+            z-index: 10;
+            box-shadow:
+                0 6px 0 #000000,
+                0 8px 16px #00000088,
+                inset 0 1px 0 #444444,
+                inset -1px 0 0 #222222,
+                inset 1px 0 0 #222222;
+            transition: background 0.06s ease, transform 0.06s ease, box-shadow 0.06s ease;
+            user-select: none;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            padding-bottom: 10px;
+        }
+
+        .black-key::after {
+            content: '';
+            position: absolute;
+            top: 4px; left: 4px; right: 4px;
+            height: 40%;
+            background: linear-gradient(180deg, #3a3a3a 0%, transparent 100%);
+            border-radius: 2px;
+            opacity: 0.5;
+        }
+
+        .black-key:hover {
+            background: linear-gradient(180deg, #333 0%, #222 30%, #181818 70%, #0f0f0f 100%);
+        }
+
+        .black-key.active, .black-key:active {
+            background: linear-gradient(180deg, #1a1a1a 0%, #111 30%, #0a0a0a 70%, #050505 100%);
+            transform: translateY(3px);
+            box-shadow:
+                0 3px 0 #000000,
+                0 4px 8px #00000088,
+                inset 0 1px 0 #333333;
+        }
+
+        .key-label {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 11px;
+            color: #8a7a60;
+            letter-spacing: 0.05em;
+            opacity: 0.8;
+            line-height: 1;
+        }
+
+        .black-key .key-label {
+            color: #555;
+            font-size: 9px;
+        }
+
+        .kbd-label {
+            font-size: 9px;
+            color: #b5a070;
+            opacity: 0.5;
+            margin-top: 2px;
+            font-family: 'Cormorant Garamond', serif;
+        }
+
+        .piano-bottom {
+            background: linear-gradient(180deg, #1a0d04 0%, #0d0802 100%);
+            height: 28px;
+            border-radius: 0 0 12px 12px;
+            border: 1px solid #c9a84c22;
+            border-top: none;
+            position: relative;
+            box-shadow: 0 10px 40px #000000aa;
+        }
+
+        .piano-bottom::before {
+            content: '';
+            position: absolute;
+            bottom: 0; left: 0; right: 0;
+            height: 6px;
+            background: linear-gradient(90deg,
+                #c9a84c 0%, #e8c97a 30%, #c9a84c 50%, #a07830 70%, #c9a84c 100%);
+            border-radius: 0 0 12px 12px;
+            opacity: 0.7;
+        }
+
+        .controls {
+            margin-top: 2.5rem;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+            position: relative;
+            z-index: 10;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .control-label {
+            font-size: 0.72rem;
+            color: #7a6a50;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+        }
+
+        .slider-wrap {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        input[type=range] {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 120px;
+            height: 3px;
+            background: linear-gradient(90deg, var(--gold) 0%, #3d2410 100%);
+            border-radius: 2px;
+            outline: none;
+        }
+
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: var(--gold);
+            cursor: pointer;
+            border: 2px solid #0d0a07;
+            box-shadow: 0 0 6px #c9a84c55;
+        }
+
+        input[type=range]::-moz-range-thumb {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: var(--gold);
+            cursor: pointer;
+            border: 2px solid #0d0a07;
+            box-shadow: 0 0 6px #c9a84c55;
+        }
+
+        .control-value {
+            font-size: 0.8rem;
+            color: var(--gold);
+            min-width: 36px;
+            text-align: center;
+            font-family: 'Cormorant Garamond', serif;
+        }
+
+        .octave-btn {
+            background: none;
+            border: 1px solid #3d2410;
+            color: #7a6a50;
+            width: 28px; height: 28px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1rem;
+            display: flex; align-items: center; justify-content: center;
+            transition: all 0.15s;
+            line-height: 1;
+        }
+
+        .octave-btn:hover {
+            border-color: var(--gold);
+            color: var(--gold);
+        }
+
+        .octave-display {
+            color: var(--gold);
+            font-size: 1.1rem;
+            min-width: 24px;
+            text-align: center;
+        }
+
+        .note-display {
+            position: fixed;
+            top: 1.5rem;
+            right: 2rem;
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            font-size: 1.8rem;
+            color: var(--gold);
+            opacity: 0;
+            transition: opacity 0.1s ease;
+            text-shadow: 0 0 20px #c9a84c55;
+            pointer-events: none;
+            z-index: 20;
+        }
+
+        .note-display.show {
+            opacity: 1;
+            animation: glow 0.5s ease;
+        }
+
+        .hint {
+            margin-top: 1.2rem;
+            font-size: 0.72rem;
+            color: #4a3a28;
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+            text-align: center;
+        }
+
+        .particle {
+            position: fixed;
+            pointer-events: none;
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            background: var(--gold);
+            opacity: 0;
+            animation: particleFade 0.8s ease-out forwards;
+            z-index: 5;
+        }
+
+        @keyframes particleFade {
+            0% { opacity: 0.8; transform: translateY(0) scale(1); }
+            100% { opacity: 0; transform: translateY(-40px) scale(0.2); }
+        }
+
+        @keyframes glow {
+            0%, 100% { text-shadow: 0 0 20px #c9a84c55; }
+            50% { text-shadow: 0 0 40px #c9a84c99, 0 0 80px #c9a84c33; }
+        }
+
+        @media (max-width: 800px) {
+            .controls { gap: 1rem; }
+            .white-key { width: 42px; height: 170px; }
+            .black-key { width: 26px; height: 110px; }
+            input[type=range] { width: 100px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <h1>Grand Piano</h1>
+    <span class="ornament">✦ ✦ ✦</span>
+    <div class="subtitle">Müzik Stüdyosu</div>
+</div>
+
+<div class="instrument-selector" id="instrumentSelector">
+    <button class="instrument-btn active" data-instrument="piano">🎹 Piyano</button>
+    <button class="instrument-btn" data-instrument="guitar">🎸 Gitar</button>
+    <button class="instrument-btn" data-instrument="cello">🎻 Viyolonsel</button>
+</div>
+
+<div class="note-display" id="noteDisplay">C4</div>
+
+<div class="piano-body">
+    <div class="brand">
+        <span class="brand-plate" id="brandName">Steinway & Sons</span>
+    </div>
+    <div class="keys-wrapper" id="keysWrapper">
+        <!-- Keys generated by JS -->
+    </div>
+</div>
+<div class="piano-bottom"></div>
+
+<div class="controls">
+    <div class="control-group">
+        <div class="control-label">Oktav</div>
+        <div class="slider-wrap">
+            <button class="octave-btn" id="octaveDown">−</button>
+            <span class="octave-display" id="octaveDisplay">4</span>
+            <button class="octave-btn" id="octaveUp">+</button>
+        </div>
+    </div>
+
+    <div class="control-group">
+        <div class="control-label">Ses</div>
+        <div class="slider-wrap">
+            <input type="range" id="volumeSlider" min="0" max="1" step="0.01" value="0.7">
+            <span class="control-value" id="volumeVal">70%</span>
+        </div>
+    </div>
+
+    <div class="control-group">
+        <div class="control-label">Ton Rengi</div>
+        <div class="slider-wrap">
+            <input type="range" id="toneSlider" min="0" max="1" step="0.01" value="0.5">
+            <span class="control-value" id="toneVal">50%</span>
+        </div>
+    </div>
+
+    <div class="control-group">
+        <div class="control-label">Reverb</div>
+        <div class="slider-wrap">
+            <input type="range" id="reverbSlider" min="0" max="1" step="0.01" value="0.3">
+            <span class="control-value" id="reverbVal">30%</span>
+        </div>
+    </div>
+</div>
+
+<div class="hint">
+    A S D F G H J K L · W E T Y U O P
+</div>
+
+<script>
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    let audioCtx = null;
+    let baseOctave = 4;
+    let volume = 0.7;
+    let toneVal = 0.5;
+    let reverbVal = 0.3;
+    let currentInstrument = 'piano';
+    let activeNotes = {};
+
+    const noteNames = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+
+    function getFreq(note, octave) {
+        const idx = noteNames.indexOf(note);
+        const midiNote = (octave + 1) * 12 + idx;
+        return 440 * Math.pow(2, (midiNote - 69) / 12);
+    }
+
+    const octaveLayout = [
+        { note: 'C', white: true },
+        { note: 'C#', white: false },
+        { note: 'D', white: true },
+        { note: 'D#', white: false },
+        { note: 'E', white: true },
+        { note: 'F', white: true },
+        { note: 'F#', white: false },
+        { note: 'G', white: true },
+        { note: 'G#', white: false },
+        { note: 'A', white: true },
+        { note: 'A#', white: false },
+        { note: 'B', white: true },
+    ];
+
+    // Keyboard mapping - WHITE: A S D F G H J K L Ş I M Ö Ç; BLACK: Q W E R T Y U I O P
+    const whiteKeyMap = ['a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l', 'ş', 'i', 'm', 'ö', 'ç'];
+    const blackKeyMap = ['q', 'w', 'e', 'r', 't', 'y', 'u', 'ı', 'o', 'p'];
+
+    const instruments = {
+        piano: {
+            displayName: 'Steinway & Sons',
+            oscillators: [
+                { type: 'sine', freq: 1.0, gain: 0.7 },
+                { type: 'triangle', freq: 2.0, gain: 0.2 },
+                { type: 'sine', freq: 4.0, gain: 0.08 }
+            ],
+            attack: 0.008,
+            decay: 0.15,
+            sustain: 0.35,
+            release: 0.4,
+            filterFreq: 4,
+            filterQ: 1.2
+        },
+        guitar: {
+            displayName: 'Fender Stratocaster',
+            oscillators: [
+                { type: 'sine', freq: 1.0, gain: 0.8 },
+                { type: 'sine', freq: 3.0, gain: 0.15 },
+                { type: 'triangle', freq: 5.0, gain: 0.05 }
+            ],
+            attack: 0.015,
+            decay: 0.25,
+            sustain: 0.2,
+            release: 0.6,
+            filterFreq: 3,
+            filterQ: 1.0
+        },
+        cello: {
+            displayName: 'Violoncello',
+            oscillators: [
+                { type: 'sine', freq: 1.0, gain: 0.75 },
+                { type: 'sine', freq: 2.0, gain: 0.25 },
+                { type: 'triangle', freq: 3.0, gain: 0.1 }
+            ],
+            attack: 0.04,
+            decay: 0.3,
+            sustain: 0.4,
+            release: 0.8,
+            filterFreq: 3,
+            filterQ: 1.5
+        }
+    };
+
+    function buildKeyboard() {
+        const wrapper = document.getElementById('keysWrapper');
+        wrapper.innerHTML = '';
+
+        const whiteKeys = [];
+        const allKeys = [];
+        const blackKeyData = [];
+
+        // Build 2 octaves
+        for (let oct = 0; oct < 2; oct++) {
+            octaveLayout.forEach((k, i) => {
+                allKeys.push({ ...k, octave: baseOctave + oct, index: i, octOffset: oct });
+            });
+        }
+
+        // Separate white and black
+        allKeys.forEach(k => {
+            if (k.white) whiteKeys.push(k);
+            else blackKeyData.push(k);
+        });
+
+        // Create white keys
+        const whiteWidth = 54;
+        const whitePositions = {};
+
+        whiteKeys.forEach((k, wi) => {
+            const el = document.createElement('div');
+            el.className = 'white-key';
+            el.dataset.note = k.note;
+            el.dataset.octave = k.octave;
+
+            const label = document.createElement('span');
+            label.className = 'key-label';
+            label.textContent = k.note + k.octave;
+
+            const kbdLabel = document.createElement('span');
+            kbdLabel.className = 'kbd-label';
+            kbdLabel.textContent = whiteKeyMap[wi] ? whiteKeyMap[wi].toUpperCase() : '';
+
+            el.appendChild(label);
+            el.appendChild(kbdLabel);
+
+            el.addEventListener('mousedown', e => { e.preventDefault(); playNote(k.note, k.octave, el); });
+            el.addEventListener('mouseup', () => stopNote(k.note, k.octave, el));
+            el.addEventListener('mouseleave', () => stopNote(k.note, k.octave, el));
+            el.addEventListener('touchstart', e => { e.preventDefault(); playNote(k.note, k.octave, el); });
+            el.addEventListener('touchend', () => stopNote(k.note, k.octave, el));
+
+            wrapper.appendChild(el);
+            whitePositions[k.note + k.octave] = { el, idx: wi };
+        });
+
+        // Black key positions
+        const blackOffsets = [
+            { note: 'C#', afterWhite: 0 },
+            { note: 'D#', afterWhite: 1 },
+            { note: 'F#', afterWhite: 3 },
+            { note: 'G#', afterWhite: 4 },
+            { note: 'A#', afterWhite: 5 },
+        ];
+
+        const whitePerOctave = 7;
+
+        blackKeyData.forEach(k => {
+            const bOffset = blackOffsets.find(b => b.note === k.note);
+            if (!bOffset) return;
+
+            const octWhiteStart = k.octOffset * whitePerOctave;
+            const whiteKeyPos = (octWhiteStart + bOffset.afterWhite) * whiteWidth + 12;
+            const leftPos = whiteKeyPos + 35;
+
+            const el = document.createElement('div');
+            el.className = 'black-key';
+            el.dataset.note = k.note;
+            el.dataset.octave = k.octave;
+            el.style.position = 'absolute';
+            el.style.top = '10px';
+            el.style.left = leftPos + 'px';
+
+            const kbdLabel = document.createElement('span');
+            kbdLabel.className = 'key-label';
+            kbdLabel.textContent = '';
+
+            const blackOrder = ['C#', 'D#', 'F#', 'G#', 'A#'];
+            const blackPos = blackOrder.indexOf(k.note);
+            if (blackPos >= 0) {
+                const blackSlotIdx = k.octOffset * 5 + blackPos;
+                if (blackKeyMap[blackSlotIdx]) {
+                    kbdLabel.textContent = blackKeyMap[blackSlotIdx].toUpperCase();
+                }
+            }
+
+            el.appendChild(kbdLabel);
+
+            el.addEventListener('mousedown', e => { e.preventDefault(); playNote(k.note, k.octave, el); });
+            el.addEventListener('mouseup', () => stopNote(k.note, k.octave, el));
+            el.addEventListener('mouseleave', () => stopNote(k.note, k.octave, el));
+            el.addEventListener('touchstart', e => { e.preventDefault(); playNote(k.note, k.octave, el); });
+            el.addEventListener('touchend', () => stopNote(k.note, k.octave, el));
+
+            wrapper.appendChild(el);
+        });
+
+        wrapper.style.position = 'relative';
+    }
+
+    function ensureAudio() {
+        if (!audioCtx) {
+            try {
+                audioCtx = new AudioContext();
+            } catch (e) {
+                console.error('AudioContext error:', e);
+                return false;
+            }
+        }
+        if (audioCtx.state === 'suspended') {
+            audioCtx.resume().catch(e => console.error('Resume error:', e));
+        }
+        return true;
+    }
+
+    function playNote(note, octave, el) {
+        if (!ensureAudio()) return;
+
+        const key = note + octave;
+        if (activeNotes[key]) return;
+
+        const freq = getFreq(note, octave);
+        const config = instruments[currentInstrument];
+        const gainNode = audioCtx.createGain();
+        const filter = audioCtx.createBiquadFilter();
+        const oscs = [];
+
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(freq * config.filterFreq, audioCtx.currentTime);
+        filter.Q.value = config.filterQ;
+        filter.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+
+        config.oscillators.forEach(oscCfg => {
+            const osc = audioCtx.createOscillator();
+            osc.type = oscCfg.type;
+            osc.frequency.setValueAtTime(freq * oscCfg.freq, audioCtx.currentTime);
+
+            const g = audioCtx.createGain();
+            g.gain.value = oscCfg.gain * volume;
+            osc.connect(g);
+            g.connect(filter);
+            osc.start();
+            oscs.push(osc);
+        });
+
+        gainNode.gain.setValueAtTime(0, audioCtx.currentTime);
+        gainNode.gain.linearRampToValueAtTime(volume * 0.8, audioCtx.currentTime + config.attack);
+        gainNode.gain.exponentialRampToValueAtTime(volume * config.sustain, audioCtx.currentTime + config.attack + config.decay);
+
+        activeNotes[key] = { gainNode, oscs, release: config.release };
+
+        if (el) el.classList.add('active');
+        showNote(note + octave);
+        spawnParticle(el);
+    }
+
+    function stopNote(note, octave, el) {
+        const key = note + octave;
+        if (!activeNotes[key]) return;
+
+        const { gainNode, oscs, release } = activeNotes[key];
+
+        gainNode.gain.cancelScheduledValues(audioCtx.currentTime);
+        gainNode.gain.setValueAtTime(gainNode.gain.value, audioCtx.currentTime);
+        gainNode.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + release);
+
+        oscs.forEach(o => o.stop(audioCtx.currentTime + release));
+        delete activeNotes[key];
+        if (el) el.classList.remove('active');
+    }
+
+    function showNote(name) {
+        const el = document.getElementById('noteDisplay');
+        el.textContent = name.replace('#', '♯');
+        el.classList.remove('show');
+        void el.offsetWidth;
+        el.classList.add('show');
+        clearTimeout(el._timer);
+        el._timer = setTimeout(() => el.classList.remove('show'), 900);
+    }
+
+    function spawnParticle(el) {
+        if (!el) return;
+        const rect = el.getBoundingClientRect();
+        for (let i = 0; i < 3; i++) {
+            const p = document.createElement('div');
+            p.className = 'particle';
+            p.style.left = (rect.left + rect.width / 2 + (Math.random() - 0.5) * 20) + 'px';
+            p.style.top = (rect.top + Math.random() * 20) + 'px';
+            p.style.animationDelay = (i * 0.08) + 's';
+            document.body.appendChild(p);
+            setTimeout(() => p.remove(), 900);
+        }
+    }
+
+    let keyNoteMap = {};
+
+    function buildKeyMap() {
+        keyNoteMap = {};
+        const whites = [];
+        const blacks = [];
+
+        for (let oct = 0; oct < 2; oct++) {
+            ['C', 'D', 'E', 'F', 'G', 'A', 'B'].forEach(n => whites.push({ note: n, oct: baseOctave + oct }));
+            ['C#', 'D#', 'F#', 'G#', 'A#'].forEach(n => blacks.push({ note: n, oct: baseOctave + oct }));
+        }
+
+        whiteKeyMap.forEach((k, i) => { 
+            if (k && whites[i]) keyNoteMap[k] = whites[i]; 
+        });
+
+        blackKeyMap.forEach((k, i) => { 
+            if (k && blacks[i]) keyNoteMap[k] = blacks[i]; 
+        });
+    }
+
+    function findKeyEl(note, octave) {
+        return document.querySelector(`.white-key[data-note="${note}"][data-octave="${octave}"], .black-key[data-note="${note}"][data-octave="${octave}"]`);
+    }
+
+    document.addEventListener('keydown', e => {
+        if (e.repeat) return;
+        const k = e.key.toLowerCase();
+        if (keyNoteMap[k]) {
+            const { note, oct } = keyNoteMap[k];
+            const el = findKeyEl(note, oct);
+            playNote(note, oct, el);
+        }
+    });
+
+    document.addEventListener('keyup', e => {
+        const k = e.key.toLowerCase();
+        if (keyNoteMap[k]) {
+            const { note, oct } = keyNoteMap[k];
+            const el = findKeyEl(note, oct);
+            stopNote(note, oct, el);
+        }
+    });
+
+    document.getElementById('volumeSlider').addEventListener('input', function() {
+        volume = parseFloat(this.value);
+        document.getElementById('volumeVal').textContent = Math.round(volume * 100) + '%';
+    });
+
+    document.getElementById('toneSlider').addEventListener('input', function() {
+        toneVal = parseFloat(this.value);
+        document.getElementById('toneVal').textContent = Math.round(toneVal * 100) + '%';
+    });
+
+    document.getElementById('reverbSlider').addEventListener('input', function() {
+        reverbVal = parseFloat(this.value);
+        document.getElementById('reverbVal').textContent = Math.round(reverbVal * 100) + '%';
+    });
+
+    document.getElementById('octaveDown').addEventListener('click', () => {
+        if (baseOctave > 1) {
+            baseOctave--;
+            document.getElementById('octaveDisplay').textContent = baseOctave;
+            buildKeyboard();
+            buildKeyMap();
+        }
+    });
+
+    document.getElementById('octaveUp').addEventListener('click', () => {
+        if (baseOctave < 6) {
+            baseOctave++;
+            document.getElementById('octaveDisplay').textContent = baseOctave;
+            buildKeyboard();
+            buildKeyMap();
+        }
+    });
+
+    document.querySelectorAll('.instrument-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            Object.keys(activeNotes).forEach(key => {
+                const match = key.match(/^([A-G]#?)(\d+)$/);
+                if (match) {
+                    const [, note, octave] = match;
+                    stopNote(note, parseInt(octave), null);
+                }
+            });
+
+            document.querySelectorAll('.instrument-btn').forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            currentInstrument = this.dataset.instrument;
+            document.getElementById('brandName').textContent = instruments[currentInstrument].displayName;
+        });
+    });
+
+    buildKeyboard();
+    buildKeyMap();
+</script>
+
+</body>
+</html>
